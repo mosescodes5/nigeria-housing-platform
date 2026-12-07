@@ -54,3 +54,21 @@ paste this SQL into it, then run `prisma migrate dev`:
 ALTER TABLE "LedgerEntry" ADD CONSTRAINT ledger_entry_amount_positive CHECK ("amountKobo" > 0);
 ALTER TABLE "Contribution" ADD CONSTRAINT contribution_amount_positive CHECK ("amountKobo" > 0);
 ```
+
+## Phase 5 additions (administration)
+- Permissions: `users:view` (support and admin), `users:manage` (admin), `complaints:manage` (support and admin),
+  `compliance:manage` (admin: data protection requests), `ledger:view_any` (admin), `audit:view`.
+  The admin layout shows only the links a person may use and returns 404 to anyone with none.
+- User management safeguards (`user-rules.ts`): nobody can change their own status or role; the last active
+  administrator cannot be suspended or demoted; suspending revokes all of the person's sessions in the same
+  transaction; every change writes an audit entry with the reason and before/after values.
+- Finance is read-only: ledger trial balance (debits must equal credits), per-customer reconciliation (ledger
+  balance vs sum of CONFIRMED contributions), contributions by status, recent ledger transactions.
+- Complaints and data protection requests are workflow records with forward-only statuses and mandatory
+  outcome notes. Nothing is deleted or exported automatically.
+- All overview figures come from `getPlatformStats()`, i.e. live queries.
+
+## Not yet built (administration)
+Maker-checker approval for sensitive manual operations (role grants to ADMIN are the first candidate),
+settlement/refund/dispute handling (disabled features), partner agreement expiry tracking, document and consent
+management screens (Phase 6), charts, CSV export, audit-log access logging for reads of personal data.

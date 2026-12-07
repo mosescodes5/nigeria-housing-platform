@@ -37,6 +37,18 @@ describe("rbac", () => {
     expect(hasPermission("SUPPORT", "property:moderate")).toBe(false);
   });
 
+  it("lets support view users and handle complaints but not manage accounts or finance", () => {
+    expect(hasPermission("SUPPORT", "users:view")).toBe(true);
+    expect(hasPermission("SUPPORT", "complaints:manage")).toBe(true);
+    expect(hasPermission("SUPPORT", "users:manage")).toBe(false);
+    expect(hasPermission("SUPPORT", "ledger:view_any")).toBe(false);
+    expect(hasPermission("SUPPORT", "compliance:manage")).toBe(false);
+    expect(hasPermission("ADMIN", "compliance:manage")).toBe(true);
+    for (const role of ["TENANT", "BUYER", "LANDLORD", "AGENT"] as const) {
+      expect(hasPermission(role, "users:view")).toBe(false);
+    }
+  });
+
   it("requirePermission throws when forbidden", () => {
     expect(() => requirePermission("AGENT", "users:manage")).toThrow(/Forbidden/);
   });

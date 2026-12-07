@@ -100,6 +100,29 @@ enum ApplicationStatus {
   WITHDRAWN
 }
 
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+enum DataRequestType {
+  ACCESS
+  CORRECTION
+  DELETION
+  RESTRICTION
+  OBJECTION
+  PORTABILITY
+}
+
+enum DataRequestStatus {
+  RECEIVED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
 enum ViewingStatus {
   REQUESTED
   CONFIRMED
@@ -160,6 +183,8 @@ model User {
   businessProfile BusinessProfile?
   applications RentalApplication[]
   uploadedDocuments PropertyDocument[] @relation("DocUploader")
+  complaints   Complaint[]
+  dataRequests DataRequest[]
 }
 
 model Property {
@@ -429,4 +454,40 @@ model RentalApplication {
 
   @@index([userId, createdAt])
   @@index([propertyId, status])
+}
+
+model Complaint {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id])
+  subject        String
+  message        String
+  status         ComplaintStatus @default(OPEN)
+  resolutionNote String?
+  handledById    String?
+  resolvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+// Workflow record only. Deleting or exporting data is done deliberately by authorised staff,
+// subject to lawful retention obligations; nothing here runs automatically.
+model DataRequest {
+  id           String            @id @default(cuid())
+  userId       String
+  user         User              @relation(fields: [userId], references: [id])
+  type         DataRequestType
+  details      String
+  status       DataRequestStatus @default(RECEIVED)
+  responseNote String?
+  handledById  String?
+  completedAt  DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
 }

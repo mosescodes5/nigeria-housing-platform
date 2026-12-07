@@ -27,6 +27,7 @@ export default async function DashboardPage() {
         </div>
         <div className="flex gap-3">
           <Link href="/properties" className="rounded-control border border-line bg-card px-4 py-2 text-sm font-medium shadow-soft transition hover:border-navy">Explore properties</Link>
+          <Link href="/dashboard/support" className="rounded-control border border-line bg-card px-4 py-2 text-sm font-medium shadow-soft transition hover:border-navy">Support &amp; privacy</Link>
           <form action={logoutAction}>
             <button className="rounded-control border border-line bg-card px-4 py-2 text-sm font-medium shadow-soft transition hover:border-navy">Sign out</button>
           </form>
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
 
       {customer ? <CustomerSections userId={user.id} /> : hasPermission(user.role, "listing:manage_own") ? (
         <Link href="/portal" className="inline-block rounded-control bg-navy px-5 py-3 font-semibold text-white transition hover:bg-navy/90">Open partner portal</Link>
-      ) : hasPermission(user.role, "property:moderate") ? (
+      ) : hasPermission(user.role, "users:view") ? (
         <Link href="/admin" className="inline-block rounded-control bg-navy px-5 py-3 font-semibold text-white transition hover:bg-navy/90">Open administration</Link>
       ) : (
         <p className="text-muted">Your tools arrive in a later release.</p>
