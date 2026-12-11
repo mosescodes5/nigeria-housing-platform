@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { canMoveComplaint, canMoveDataRequest, complaintNeedsNote, dataRequestNeedsNote } from "./rules";
+import {
+  canMoveComplaint,
+  canMoveDataRequest,
+  complaintNeedsNote,
+  dataRequestNeedsNote,
+} from "./rules";
 
 describe("complaint workflow", () => {
   it("moves forward only", () => {

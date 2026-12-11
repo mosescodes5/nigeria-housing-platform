@@ -10,7 +10,14 @@ import { agreementFor, type PartnerRole } from "@/modules/business/rules";
 import { requireUserWithPermission } from "@/modules/identity/guards";
 import { getStorage, StorageUnavailableError } from "@/modules/storage/storage";
 import { MAX_UPLOAD_BYTES, sanitizeFileName, sniffFile } from "@/modules/storage/validate";
-import { afterEdit, canEditListing, canSubmitListing, hasRequiredDocument, type DocumentKind, type ListingStatus } from "./rules";
+import {
+  afterEdit,
+  canEditListing,
+  canSubmitListing,
+  hasRequiredDocument,
+  type DocumentKind,
+  type ListingStatus,
+} from "./rules";
 import { listingSchema } from "./validation";
 
 const MAX_LISTINGS = 50;
@@ -32,14 +39,21 @@ function readListing(formData: FormData) {
   });
 }
 
-export async function createListingAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function createListingAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireUserWithPermission("listing:manage_own");
-  const business = await db.businessProfile.findUnique({ where: { userId: user.id }, select: { id: true } });
+  const business = await db.businessProfile.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
   if (!business) return { error: "Complete your business profile before creating listings." };
 
   const parsed = readListing(formData);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
-  if ((await db.property.count({ where: { ownerId: user.id } })) >= MAX_LISTINGS) return { error: "You have reached the listing limit." };
+  if ((await db.property.count({ where: { ownerId: user.id } })) >= MAX_LISTINGS)
+    return { error: "You have reached the listing limit." };
 
   const { annualRentNaira, ...rest } = parsed.data;
   const property = await db.property.create({
@@ -51,16 +65,28 @@ export async function createListingAction(_prev: FormState, formData: FormData):
       available: formData.get("available") !== null ? formData.get("available") === "on" : true,
     },
   });
-  await db.auditLog.create({ data: { actorId: user.id, action: "listing.created", entity: "Property", entityId: property.id } });
+  await db.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "listing.created",
+      entity: "Property",
+      entityId: property.id,
+    },
+  });
   redirect(`/portal/listings/${property.id}`);
 }
 
-export async function updateListingAction(propertyId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+export async function updateListingAction(
+  propertyId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireUserWithPermission("listing:manage_own");
   // Ownership is part of the query.
   const property = await db.property.findFirst({ where: { id: propertyId, ownerId: user.id } });
   if (!property) return { error: "Listing not found." };
-  if (!canEditListing(property.listingStatus)) return { error: "This listing cannot be edited while it is under review or archived." };
+  if (!canEditListing(property.listingStatus))
+    return { error: "This listing cannot be edited while it is under review or archived." };
 
   const parsed = readListing(formData);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors };
@@ -76,11 +102,23 @@ export async function updateListingAction(propertyId: string, _prev: FormState, 
       available: formData.get("available") === "on",
       listingStatus: change.listingStatus,
       ...(change.resetVerification
-        ? { verificationStatus: "UNVERIFIED" as const, verificationScope: null, moderationNote: null, submittedAt: new Date() }
+        ? {
+            verificationStatus: "UNVERIFIED" as const,
+            verificationScope: null,
+            moderationNote: null,
+            submittedAt: new Date(),
+          }
         : {}),
     },
   });
-  await db.auditLog.create({ data: { actorId: user.id, action: "listing.updated", entity: "Property", entityId: property.id } });
+  await db.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "listing.updated",
+      entity: "Property",
+      entityId: property.id,
+    },
+  });
   revalidatePath(`/portal/listings/${property.id}`);
   revalidatePath("/portal/listings");
   return {
@@ -90,7 +128,11 @@ export async function updateListingAction(propertyId: string, _prev: FormState, 
   };
 }
 
-export async function submitListingAction(propertyId: string, _prev: FormState, _formData: FormData): Promise<FormState> {
+export async function submitListingAction(
+  propertyId: string,
+  _prev: FormState,
+  _formData: FormData,
+): Promise<FormState> {
   const user = await requireUserWithPermission("listing:manage_own");
   const role = user.role as PartnerRole;
   const property = await db.property.findFirst({
@@ -98,41 +140,68 @@ export async function submitListingAction(propertyId: string, _prev: FormState, 
     include: { documents: { select: { kind: true } } },
   });
   if (!property) return { error: "Listing not found." };
-  if (!canSubmitListing(property.listingStatus)) return { error: "This listing cannot be submitted in its current state." };
+  if (!canSubmitListing(property.listingStatus))
+    return { error: "This listing cannot be submitted in its current state." };
 
   const [business, consent] = await Promise.all([
     db.businessProfile.findUnique({ where: { userId: user.id }, select: { id: true } }),
-    db.consentRecord.findFirst({ where: { userId: user.id, kind: agreementFor(role).kind, withdrawnAt: null }, select: { id: true } }),
+    db.consentRecord.findFirst({
+      where: { userId: user.id, kind: agreementFor(role).kind, withdrawnAt: null },
+      select: { id: true },
+    }),
   ]);
   if (!business) return { error: "Complete your business profile first." };
   if (!consent) return { error: "Accept your partner agreement on the onboarding page first." };
   const kinds = property.documents.map((d) => d.kind as DocumentKind);
   if (!hasRequiredDocument(role, kinds)) {
-    return { error: role === "AGENT" ? "Upload your authority-to-let document first." : "Upload proof of ownership first." };
+    return {
+      error:
+        role === "AGENT"
+          ? "Upload your authority-to-let document first."
+          : "Upload proof of ownership first.",
+    };
   }
 
   await db.property.updateMany({
-    where: { id: property.id, ownerId: user.id, listingStatus: property.listingStatus as ListingStatus },
+    where: {
+      id: property.id,
+      ownerId: user.id,
+      listingStatus: property.listingStatus as ListingStatus,
+    },
     data: { listingStatus: "SUBMITTED", submittedAt: new Date(), moderationNote: null },
   });
-  await db.auditLog.create({ data: { actorId: user.id, action: "listing.submitted", entity: "Property", entityId: property.id } });
+  await db.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "listing.submitted",
+      entity: "Property",
+      entityId: property.id,
+    },
+  });
   revalidatePath(`/portal/listings/${property.id}`);
   revalidatePath("/portal/listings");
   return { success: "Submitted for moderation." };
 }
 
-export async function uploadDocumentAction(propertyId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+export async function uploadDocumentAction(
+  propertyId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireUserWithPermission("listing:manage_own");
   const property = await db.property.findFirst({
     where: { id: propertyId, ownerId: user.id },
     select: { id: true, listingStatus: true, _count: { select: { documents: true } } },
   });
   if (!property) return { error: "Listing not found." };
-  if (property.listingStatus === "ARCHIVED") return { error: "Archived listings cannot receive documents." };
-  if (property._count.documents >= MAX_DOCS_PER_PROPERTY) return { error: "Document limit reached for this listing." };
+  if (property.listingStatus === "ARCHIVED")
+    return { error: "Archived listings cannot receive documents." };
+  if (property._count.documents >= MAX_DOCS_PER_PROPERTY)
+    return { error: "Document limit reached for this listing." };
 
   const kind = formData.get("kind");
-  if (typeof kind !== "string" || !(DOC_KINDS as readonly string[]).includes(kind)) return { error: "Choose a document type." };
+  if (typeof kind !== "string" || !(DOC_KINDS as readonly string[]).includes(kind))
+    return { error: "Choose a document type." };
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file to upload." };
@@ -146,7 +215,8 @@ export async function uploadDocumentAction(propertyId: string, _prev: FormState,
   try {
     storage = getStorage();
   } catch (e) {
-    if (e instanceof StorageUnavailableError) return { error: "Document uploads are not available in this environment yet." };
+    if (e instanceof StorageUnavailableError)
+      return { error: "Document uploads are not available in this environment yet." };
     throw e;
   }
 
@@ -163,7 +233,14 @@ export async function uploadDocumentAction(propertyId: string, _prev: FormState,
       storageKey,
     },
   });
-  await db.auditLog.create({ data: { actorId: user.id, action: "document.uploaded", entity: "PropertyDocument", entityId: doc.id } });
+  await db.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "document.uploaded",
+      entity: "PropertyDocument",
+      entityId: doc.id,
+    },
+  });
   revalidatePath(`/portal/listings/${property.id}`);
   return { success: "Document uploaded." };
 }

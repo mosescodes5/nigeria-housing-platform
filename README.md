@@ -6,10 +6,12 @@ Property discovery, structured rent savings and landlord/agent tooling for Niger
 regulatory and partner approvals are recorded (`docs/COMPLIANCE_LAUNCH.md`).
 
 ## Stack
+
 Next.js (App Router), React, TypeScript, Tailwind CSS, PostgreSQL + Prisma, Vitest, Playwright.
 Modular monolith: `src/modules/{identity,ledger,...}`.
 
 ## Local setup
+
 ```bash
 npm install                      # also runs prisma generate
 cp .env.example .env             # Windows PowerShell: Copy-Item .env.example .env
@@ -26,6 +28,7 @@ Demo logins (local/test only, created by the seed; password `DemoPass-12345`):
 `tenant@example.test`, `landlord@example.test`, `admin@example.test`.
 
 ## Checks
+
 ```bash
 npm run format:check && npm run lint && npm run typecheck
 npm run db:validate && npm run check:env
@@ -35,6 +38,7 @@ npm run build && npm run test:e2e
 ```
 
 ## Rules
+
 - Icons: custom SVG only (`src/components/icons`). Lucide is blocked by ESLint and CI.
 - Money is integer kobo (`bigint`), never floats.
 - Permissions are enforced server-side (`src/modules/identity/rbac.ts`).

@@ -5,7 +5,14 @@ export const complaintSchema = z.object({
   message: z.string().trim().min(20, "Please give at least 20 characters of detail").max(3000),
 });
 
-export const DATA_REQUEST_TYPES = ["ACCESS", "CORRECTION", "DELETION", "RESTRICTION", "OBJECTION", "PORTABILITY"] as const;
+export const DATA_REQUEST_TYPES = [
+  "ACCESS",
+  "CORRECTION",
+  "DELETION",
+  "RESTRICTION",
+  "OBJECTION",
+  "PORTABILITY",
+] as const;
 
 export const dataRequestSchema = z.object({
   type: z.enum(DATA_REQUEST_TYPES, { errorMap: () => ({ message: "Choose a request type" }) }),

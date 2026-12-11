@@ -23,10 +23,21 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (visible.length === 0) notFound(); // staff areas are not advertised to anyone else
   return (
     <div className="mx-auto max-w-5xl px-6 pt-8">
-      <nav aria-label="Administration" className="flex flex-wrap gap-2 border-b border-line pb-4 text-sm font-medium">
-        <Link href="/dashboard" className="rounded-control px-3 py-2 text-muted hover:text-navy">Account</Link>
+      <nav
+        aria-label="Administration"
+        className="flex flex-wrap gap-2 border-b border-line pb-4 text-sm font-medium"
+      >
+        <Link href="/dashboard" className="rounded-control px-3 py-2 text-muted hover:text-navy">
+          Account
+        </Link>
         {visible.map(([href, label]) => (
-          <Link key={href} href={href} className="rounded-control px-3 py-2 text-ink transition hover:bg-card">{label}</Link>
+          <Link
+            key={href}
+            href={href}
+            className="rounded-control px-3 py-2 text-ink transition hover:bg-card"
+          >
+            {label}
+          </Link>
         ))}
       </nav>
       {children}

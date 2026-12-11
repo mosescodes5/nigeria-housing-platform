@@ -8,6 +8,6 @@ export function planForGoal(goal: { targetKobo: bigint; targetDate: Date; freque
   return { plan, schedule };
 }
 
-export function nextDue(schedule: { dueDate: Date; amountKobo: bigint }[], now: Date) {
+export function nextDue<T extends { dueDate: Date }>(schedule: readonly T[], now: Date): T | null {
   return schedule.find((s) => s.dueDate.getTime() >= now.getTime()) ?? null;
 }

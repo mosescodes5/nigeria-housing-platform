@@ -9,14 +9,17 @@ const SIGNATURES = [
 /** Identifies the file from its content. The browser-supplied type and extension are never trusted. */
 export function sniffFile(data: Uint8Array): { mime: string; ext: string } | null {
   for (const s of SIGNATURES) {
-    if (data.length >= s.bytes.length && s.bytes.every((b, i) => data[i] === b)) return { mime: s.mime, ext: s.ext };
+    if (data.length >= s.bytes.length && s.bytes.every((b, i) => data[i] === b))
+      return { mime: s.mime, ext: s.ext };
   }
   return null;
 }
 
 export function sanitizeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? "";
-  // eslint-disable-next-line no-control-regex
-  const cleaned = base.replace(/[\u0000-\u001f"<>|:*?]/g, "").trim().slice(0, 100);
+  const cleaned = base
+    .replace(/[\u0000-\u001f"<>|:*?]/g, "")
+    .trim()
+    .slice(0, 100);
   return cleaned || "document";
 }

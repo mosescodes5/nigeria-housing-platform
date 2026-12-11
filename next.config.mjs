@@ -10,7 +10,8 @@ const securityHeaders = [
 // In development, proxies such as GitHub Codespaces make the browser origin differ from the host header,
 // and Next.js then rejects Server Actions. Trust those origins in development only.
 // `next dev` runs with NODE_ENV=development; `next build` and `next start` use production, where the list is empty.
-const devOrigins = process.env.NODE_ENV !== "production" ? ["localhost:3000", "*.app.github.dev"] : [];
+const devOrigins =
+  process.env.NODE_ENV !== "production" ? ["localhost:3000", "*.app.github.dev"] : [];
 
 // Content-Security-Policy. Next.js needs inline scripts for hydration, so 'unsafe-inline' remains for scripts
 // until a nonce-based policy is introduced (planned). Everything else is locked down.
@@ -35,7 +36,12 @@ const nextConfig = {
   outputFileTracingRoot: import.meta.dirname,
   experimental: { serverActions: { bodySizeLimit: "6mb", allowedOrigins: devOrigins } },
   async headers() {
-    return [{ source: "/(.*)", headers: [...securityHeaders, { key: "Content-Security-Policy", value: csp }] }];
+    return [
+      {
+        source: "/(.*)",
+        headers: [...securityHeaders, { key: "Content-Security-Policy", value: csp }],
+      },
+    ];
   },
 };
 

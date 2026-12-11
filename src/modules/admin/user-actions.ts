@@ -6,23 +6,46 @@ import type { FormState } from "@/lib/form-state";
 import { requireUserWithPermission } from "@/modules/identity/guards";
 import { ROLES } from "@/modules/identity/rbac";
 import { staffNoteSchema } from "@/modules/compliance/validation";
-import { nextUserStatus, roleChangeBlocker, statusChangeBlocker, type AnyRole, type StatusAction, type UserStatus } from "./user-rules";
+import {
+  nextUserStatus,
+  roleChangeBlocker,
+  statusChangeBlocker,
+  type AnyRole,
+  type StatusAction,
+  type UserStatus,
+} from "./user-rules";
 
 const ACTIONS: StatusAction[] = ["VERIFY", "SUSPEND", "REACTIVATE"];
 
-export async function setUserStatusAction(targetId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+export async function setUserStatusAction(
+  targetId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const admin = await requireUserWithPermission("users:manage");
   const action = formData.get("decision") as StatusAction;
   if (!ACTIONS.includes(action)) return { error: "Choose an action." };
 
   const reason = staffNoteSchema.safeParse(formData.get("note") ?? "");
-  if (action === "SUSPEND" && !reason.success) return { error: "Give a reason of at least 10 characters when suspending." };
+  if (action === "SUSPEND" && !reason.success)
+    return { error: "Give a reason of at least 10 characters when suspending." };
 
-  const target = await db.user.findUnique({ where: { id: targetId }, select: { id: true, role: true, status: true } });
+  const target = await db.user.findUnique({
+    where: { id: targetId },
+    select: { id: true, role: true, status: true },
+  });
   if (!target) return { error: "User not found." };
 
-  const activeAdminCount = await db.user.count({ where: { role: "ADMIN", status: { not: "SUSPENDED" } } });
-  const blocker = statusChangeBlocker({ actorId: admin.id, targetId, targetRole: target.role as AnyRole, action, activeAdminCount });
+  const activeAdminCount = await db.user.count({
+    where: { role: "ADMIN", status: { not: "SUSPENDED" } },
+  });
+  const blocker = statusChangeBlocker({
+    actorId: admin.id,
+    targetId,
+    targetRole: target.role as AnyRole,
+    action,
+    activeAdminCount,
+  });
   if (blocker) return { error: blocker };
 
   const next = nextUserStatus(target.status as UserStatus, action);
@@ -38,7 +61,11 @@ export async function setUserStatusAction(targetId: string, _prev: FormState, fo
         action: `user.${action.toLowerCase()}`,
         entity: "User",
         entityId: targetId,
-        metadata: { from: target.status, to: next, ...(reason.success ? { reason: reason.data } : {}) },
+        metadata: {
+          from: target.status,
+          to: next,
+          ...(reason.success ? { reason: reason.data } : {}),
+        },
       },
     }),
   ]);
@@ -47,18 +74,33 @@ export async function setUserStatusAction(targetId: string, _prev: FormState, fo
   return { success: `Account is now ${next.toLowerCase().replace("_", " ")}.` };
 }
 
-export async function changeUserRoleAction(targetId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+export async function changeUserRoleAction(
+  targetId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const admin = await requireUserWithPermission("users:manage");
   const newRole = formData.get("role") as AnyRole;
   if (!(ROLES as readonly string[]).includes(newRole)) return { error: "Choose a role." };
   const reason = staffNoteSchema.safeParse(formData.get("note") ?? "");
   if (!reason.success) return { error: "Give a reason of at least 10 characters." };
 
-  const target = await db.user.findUnique({ where: { id: targetId }, select: { id: true, role: true } });
+  const target = await db.user.findUnique({
+    where: { id: targetId },
+    select: { id: true, role: true },
+  });
   if (!target) return { error: "User not found." };
 
-  const activeAdminCount = await db.user.count({ where: { role: "ADMIN", status: { not: "SUSPENDED" } } });
-  const blocker = roleChangeBlocker({ actorId: admin.id, targetId, targetRole: target.role as AnyRole, newRole, activeAdminCount });
+  const activeAdminCount = await db.user.count({
+    where: { role: "ADMIN", status: { not: "SUSPENDED" } },
+  });
+  const blocker = roleChangeBlocker({
+    actorId: admin.id,
+    targetId,
+    targetRole: target.role as AnyRole,
+    newRole,
+    activeAdminCount,
+  });
   if (blocker) return { error: blocker };
 
   await db.$transaction([

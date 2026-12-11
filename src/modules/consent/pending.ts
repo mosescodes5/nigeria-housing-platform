@@ -28,7 +28,13 @@ export function pendingConsents(
   for (const r of REQUIRED_CONSENTS) {
     const latest = latestBySlug.get(r.slug);
     if (latest && !acceptedVersionIds.has(latest.id)) {
-      out.push({ slug: r.slug, kind: r.kind, label: r.label, versionId: latest.id, version: latest.version });
+      out.push({
+        slug: r.slug,
+        kind: r.kind,
+        label: r.label,
+        versionId: latest.id,
+        version: latest.version,
+      });
     }
   }
   return out;

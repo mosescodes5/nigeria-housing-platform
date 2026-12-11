@@ -17,7 +17,9 @@ export async function getPublicVersion(slug: string, version?: number) {
   return db.legalDocumentVersion.findFirst({
     where: {
       document: { slug, internal: false },
-      ...(version ? { version, status: { in: ["PUBLISHED", "ARCHIVED"] } } : { status: "PUBLISHED" }),
+      ...(version
+        ? { version, status: { in: ["PUBLISHED", "ARCHIVED"] } }
+        : { status: "PUBLISHED" }),
     },
     orderBy: { version: "desc" },
     include: { document: { select: { slug: true, title: true } } },

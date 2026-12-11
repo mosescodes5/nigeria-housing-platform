@@ -37,7 +37,15 @@ describe("parseFeatures", () => {
 
 describe("businessSchema", () => {
   it("requires name, type and address", () => {
-    expect(businessSchema.safeParse({ businessName: "Ade Homes", type: "ESTATE_AGENT", address: "12 Broad Street, Lagos" }).success).toBe(true);
-    expect(businessSchema.safeParse({ businessName: "A", type: "ESTATE_AGENT", address: "x" }).success).toBe(false);
+    expect(
+      businessSchema.safeParse({
+        businessName: "Ade Homes",
+        type: "ESTATE_AGENT",
+        address: "12 Broad Street, Lagos",
+      }).success,
+    ).toBe(true);
+    expect(
+      businessSchema.safeParse({ businessName: "A", type: "ESTATE_AGENT", address: "x" }).success,
+    ).toBe(false);
   });
 });

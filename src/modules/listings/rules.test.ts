@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { afterEdit, approvalBlockers, canEditListing, canSubmitListing, hasRequiredDocument } from "./rules";
+import {
+  afterEdit,
+  approvalBlockers,
+  canEditListing,
+  canSubmitListing,
+  hasRequiredDocument,
+} from "./rules";
 
 describe("listing rules", () => {
   it("restricts editing and submission by status", () => {
@@ -23,8 +29,22 @@ describe("listing rules", () => {
   });
 
   it("lists approval blockers", () => {
-    expect(approvalBlockers({ ownerRole: "AGENT", businessStatus: "PENDING_REVIEW", documentKinds: [] })).toHaveLength(2);
-    expect(approvalBlockers({ ownerRole: "LANDLORD", businessStatus: "VERIFIED", documentKinds: ["OWNERSHIP_PROOF"] })).toEqual([]);
-    expect(approvalBlockers({ ownerRole: "LANDLORD", businessStatus: null, documentKinds: ["OWNERSHIP_PROOF"] })).toHaveLength(1);
+    expect(
+      approvalBlockers({ ownerRole: "AGENT", businessStatus: "PENDING_REVIEW", documentKinds: [] }),
+    ).toHaveLength(2);
+    expect(
+      approvalBlockers({
+        ownerRole: "LANDLORD",
+        businessStatus: "VERIFIED",
+        documentKinds: ["OWNERSHIP_PROOF"],
+      }),
+    ).toEqual([]);
+    expect(
+      approvalBlockers({
+        ownerRole: "LANDLORD",
+        businessStatus: null,
+        documentKinds: ["OWNERSHIP_PROOF"],
+      }),
+    ).toHaveLength(1);
   });
 });

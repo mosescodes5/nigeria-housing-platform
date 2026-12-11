@@ -7,7 +7,10 @@ import { requireUserWithPermission } from "@/modules/identity/guards";
 import { businessSchema } from "@/modules/listings/validation";
 import { agreementFor, allowedBusinessTypes, needsReReview, type PartnerRole } from "./rules";
 
-export async function saveBusinessProfileAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function saveBusinessProfileAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireUserWithPermission("listing:manage_own");
   const role = user.role as PartnerRole;
 
@@ -28,30 +31,54 @@ export async function saveBusinessProfileAction(_prev: FormState, formData: Form
   await db.businessProfile.upsert({
     where: { userId: user.id },
     create: { userId: user.id, ...parsed.data },
-    update: { ...parsed.data, ...(resetReview ? { status: "PENDING_REVIEW" as const, reviewNote: null } : {}) },
+    update: {
+      ...parsed.data,
+      ...(resetReview ? { status: "PENDING_REVIEW" as const, reviewNote: null } : {}),
+    },
   });
-  await db.auditLog.create({ data: { actorId: user.id, action: "business.saved", entity: "BusinessProfile", entityId: user.id } });
+  await db.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "business.saved",
+      entity: "BusinessProfile",
+      entityId: user.id,
+    },
+  });
   revalidatePath("/portal");
   revalidatePath("/portal/onboarding");
   return { success: resetReview ? "Saved. Your business details are pending review." : "Saved." };
 }
 
-export async function acceptPartnerAgreementAction(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function acceptPartnerAgreementAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const user = await requireUserWithPermission("listing:manage_own");
-  if (formData.get("acceptAgreement") !== "on") return { error: "Please accept the agreement to continue." };
+  if (formData.get("acceptAgreement") !== "on")
+    return { error: "Please accept the agreement to continue." };
 
   const { slug, kind } = agreementFor(user.role as PartnerRole);
   const version = await db.legalDocumentVersion.findFirst({
     where: { status: "PUBLISHED", document: { slug } },
     orderBy: { version: "desc" },
   });
-  if (!version) return { error: "This agreement has not been published yet, so it cannot be accepted." };
+  if (!version)
+    return { error: "This agreement has not been published yet, so it cannot be accepted." };
 
-  const already = await db.consentRecord.findFirst({ where: { userId: user.id, versionId: version.id, kind, withdrawnAt: null } });
+  const already = await db.consentRecord.findFirst({
+    where: { userId: user.id, versionId: version.id, kind, withdrawnAt: null },
+  });
   if (already) return { success: "You have already accepted the current agreement." };
 
   await db.consentRecord.create({ data: { userId: user.id, versionId: version.id, kind } });
-  await db.auditLog.create({ data: { actorId: user.id, action: "consent.partner_agreement", entity: "LegalDocumentVersion", entityId: version.id } });
+  await db.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: "consent.partner_agreement",
+      entity: "LegalDocumentVersion",
+      entityId: version.id,
+    },
+  });
   revalidatePath("/portal");
   revalidatePath("/portal/onboarding");
   return { success: "Agreement accepted." };

@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 
-test("a complaint filed by a customer reaches the staff compliance queue", async ({ page, browser }) => {
+test("a complaint filed by a customer reaches the staff compliance queue", async ({
+  page,
+  browser,
+}) => {
   const subject = `E2E complaint ${randomUUID().slice(0, 8)}`;
 
   // Customer registers and files a complaint.
@@ -16,7 +19,9 @@ test("a complaint filed by a customer reaches the staff compliance queue", async
 
   await page.goto("/dashboard/support");
   await page.getByLabel("Subject").fill(subject);
-  await page.getByLabel("What happened?").fill("The automated end-to-end suite is checking that complaints reach staff.");
+  await page
+    .getByLabel("What happened?")
+    .fill("The automated end-to-end suite is checking that complaints reach staff.");
   await page.getByRole("button", { name: "Submit complaint" }).click();
   await expect(page.getByText("Your complaint has been recorded.")).toBeVisible();
 
@@ -34,6 +39,8 @@ test("a complaint filed by a customer reaches the staff compliance queue", async
   await admin.goto("/admin/compliance");
   await expect(admin.getByText(subject)).toBeVisible();
   await admin.goto("/admin/finance");
-  await expect(admin.getByText(/Balanced|All \d+ customer balances reconcile/).first()).toBeVisible();
+  await expect(
+    admin.getByText(/Balanced|All \d+ customer balances reconcile/).first(),
+  ).toBeVisible();
   await adminContext.close();
 });

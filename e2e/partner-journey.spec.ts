@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
 
-test("landlord can onboard and create a draft, but cannot reach admin or customer tools", async ({ page }) => {
+test("landlord can onboard and create a draft, but cannot reach admin or customer tools", async ({
+  page,
+}) => {
   const email = `e2e-landlord-${randomUUID()}@example.test`;
 
   await page.goto("/register");
@@ -25,7 +27,9 @@ test("landlord can onboard and create a draft, but cannot reach admin or custome
 
   await page.goto("/portal/listings/new");
   await page.getByLabel("Listing title").fill("E2E test apartment");
-  await page.getByLabel("Description").fill("A test apartment used by the automated end-to-end suite.");
+  await page
+    .getByLabel("Description")
+    .fill("A test apartment used by the automated end-to-end suite.");
   await page.getByLabel("City").fill("Lagos");
   await page.getByLabel("Annual rent (₦)").fill("2500000");
   await page.getByRole("button", { name: "Create draft" }).click();

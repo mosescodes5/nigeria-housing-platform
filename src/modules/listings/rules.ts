@@ -16,7 +16,8 @@ export function canSubmitListing(status: ListingStatus): boolean {
  * back through moderation with its verification cleared.
  */
 export function afterEdit(status: ListingStatus) {
-  if (status === "PUBLISHED") return { listingStatus: "SUBMITTED" as const, resetVerification: true };
+  if (status === "PUBLISHED")
+    return { listingStatus: "SUBMITTED" as const, resetVerification: true };
   return { listingStatus: status, resetVerification: false };
 }
 
@@ -36,9 +37,14 @@ export function approvalBlockers(input: {
   documentKinds: readonly DocumentKind[];
 }): string[] {
   const blockers: string[] = [];
-  if (input.businessStatus !== "VERIFIED") blockers.push("The owner's business profile is not verified.");
+  if (input.businessStatus !== "VERIFIED")
+    blockers.push("The owner's business profile is not verified.");
   if (!hasRequiredDocument(input.ownerRole, input.documentKinds)) {
-    blockers.push(input.ownerRole === "AGENT" ? "No authority-to-let document has been uploaded." : "No proof of ownership has been uploaded.");
+    blockers.push(
+      input.ownerRole === "AGENT"
+        ? "No authority-to-let document has been uploaded."
+        : "No proof of ownership has been uploaded.",
+    );
   }
   return blockers;
 }

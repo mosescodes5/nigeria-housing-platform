@@ -15,9 +15,12 @@ const DATA_REQUEST_FLOW: Record<DataRequestStatus, readonly DataRequestStatus[]>
   REJECTED: [],
 };
 
-export const canMoveComplaint = (from: ComplaintStatus, to: ComplaintStatus) => COMPLAINT_FLOW[from].includes(to);
-export const canMoveDataRequest = (from: DataRequestStatus, to: DataRequestStatus) => DATA_REQUEST_FLOW[from].includes(to);
+export const canMoveComplaint = (from: ComplaintStatus, to: ComplaintStatus) =>
+  COMPLAINT_FLOW[from].includes(to);
+export const canMoveDataRequest = (from: DataRequestStatus, to: DataRequestStatus) =>
+  DATA_REQUEST_FLOW[from].includes(to);
 
 /** Closing outcomes must explain themselves to the person who filed. */
 export const complaintNeedsNote = (to: ComplaintStatus) => to === "RESOLVED" || to === "CLOSED";
-export const dataRequestNeedsNote = (to: DataRequestStatus) => to === "COMPLETED" || to === "REJECTED";
+export const dataRequestNeedsNote = (to: DataRequestStatus) =>
+  to === "COMPLETED" || to === "REJECTED";

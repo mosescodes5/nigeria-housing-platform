@@ -15,6 +15,11 @@ describe("business rules", () => {
     const base = { businessName: "Ade Homes", type: "ESTATE_AGENT", status: "VERIFIED" };
     expect(needsReReview(base, { businessName: "Ade Homes", type: "ESTATE_AGENT" })).toBe(false);
     expect(needsReReview(base, { businessName: "Ade Homes Ltd", type: "ESTATE_AGENT" })).toBe(true);
-    expect(needsReReview({ ...base, status: "REJECTED" }, { businessName: "Ade Homes", type: "ESTATE_AGENT" })).toBe(true);
+    expect(
+      needsReReview(
+        { ...base, status: "REJECTED" },
+        { businessName: "Ade Homes", type: "ESTATE_AGENT" },
+      ),
+    ).toBe(true);
   });
 });

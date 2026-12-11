@@ -40,6 +40,7 @@ export class StorageUnavailableError extends Error {}
 /** Production object storage (private bucket, encryption at rest) is part of Phase 7. */
 export function getStorage(): FileStorage {
   const env = process.env.APP_ENV;
-  if (env === "local" || env === "test") return new LocalFileStorage(process.env.LOCAL_STORAGE_DIR ?? ".storage");
+  if (env === "local" || env === "test")
+    return new LocalFileStorage(process.env.LOCAL_STORAGE_DIR ?? ".storage");
   throw new StorageUnavailableError("No object storage is configured for this environment");
 }

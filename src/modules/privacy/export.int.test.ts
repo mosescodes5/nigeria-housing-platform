@@ -7,10 +7,28 @@ import { buildUserDataExport, toJsonSafe } from "./export";
 describe("buildUserDataExport", () => {
   it("contains the person's own data but never password hashes or other people's data", async () => {
     const tag = randomUUID().slice(0, 8);
-    const me = await db.user.create({ data: { email: `me-${tag}@example.test`, fullName: "Export Me", passwordHash: `HASH-${tag}`, role: "TENANT" } });
-    const other = await db.user.create({ data: { email: `other-${tag}@example.test`, fullName: "Someone Else", passwordHash: "x", role: "TENANT" } });
-    await db.complaint.create({ data: { userId: me.id, subject: "Mine", message: "My own complaint text for the export." } });
-    await db.complaint.create({ data: { userId: other.id, subject: "Theirs", message: "Another person's complaint text." } });
+    const me = await db.user.create({
+      data: {
+        email: `me-${tag}@example.test`,
+        fullName: "Export Me",
+        passwordHash: `HASH-${tag}`,
+        role: "TENANT",
+      },
+    });
+    const other = await db.user.create({
+      data: {
+        email: `other-${tag}@example.test`,
+        fullName: "Someone Else",
+        passwordHash: "x",
+        role: "TENANT",
+      },
+    });
+    await db.complaint.create({
+      data: { userId: me.id, subject: "Mine", message: "My own complaint text for the export." },
+    });
+    await db.complaint.create({
+      data: { userId: other.id, subject: "Theirs", message: "Another person's complaint text." },
+    });
 
     const out = await buildUserDataExport(me.id);
     expect(out).not.toBeNull();

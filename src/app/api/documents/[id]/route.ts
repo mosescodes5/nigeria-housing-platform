@@ -12,8 +12,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!user) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
 
   const { id } = await params;
-  const doc = await db.propertyDocument.findUnique({ where: { id }, include: { property: { select: { ownerId: true } } } });
-  const allowed = doc && (doc.property.ownerId === user.id || hasPermission(user.role, "property:moderate"));
+  const doc = await db.propertyDocument.findUnique({
+    where: { id },
+    include: { property: { select: { ownerId: true } } },
+  });
+  const allowed =
+    doc && (doc.property.ownerId === user.id || hasPermission(user.role, "property:moderate"));
   // Same response whether it is missing or forbidden, so document IDs cannot be probed.
   if (!doc || !allowed) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
@@ -21,7 +25,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   try {
     bytes = await getStorage().get(doc.storageKey);
   } catch (e) {
-    if (e instanceof StorageUnavailableError) return NextResponse.json({ error: "Storage unavailable" }, { status: 503 });
+    if (e instanceof StorageUnavailableError)
+      return NextResponse.json({ error: "Storage unavailable" }, { status: 503 });
     throw e;
   }
   if (!bytes) return NextResponse.json({ error: "Not found" }, { status: 404 });

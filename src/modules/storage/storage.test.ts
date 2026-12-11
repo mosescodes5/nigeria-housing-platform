@@ -15,7 +15,9 @@ describe("LocalFileStorage", () => {
 
   it("rejects keys that escape the storage root", async () => {
     const s = new LocalFileStorage(await mkdtemp(path.join(os.tmpdir(), "storage-")));
-    await expect(s.put("../escape.txt", new Uint8Array([1]))).rejects.toThrow("Invalid storage key");
+    await expect(s.put("../escape.txt", new Uint8Array([1]))).rejects.toThrow(
+      "Invalid storage key",
+    );
     await expect(s.get("/etc/passwd")).rejects.toThrow("Invalid storage key");
   });
 });

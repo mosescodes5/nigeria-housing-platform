@@ -9,6 +9,7 @@
   complaints, notifications, property documents and verification records.
 
 ## Phase 3 additions
+
 - Properties, favourites, enquiries and viewing requests are database-backed. The public site only reads
   PUBLISHED listings. Sample listings come from `prisma/seed.ts` (`SEED_DEMO_DATA=yes`), never from code.
 - Ledger accounts: `PARTNER_CLEARING` (asset) and one `CUSTOMER_SAVINGS:<userId>` liability account per
@@ -26,6 +27,7 @@
   job comparing the two is planned for the admin phase.
 
 ## Phase 4 additions (landlord and agent portal)
+
 - Partner flow: business profile (admin-verified) -> accept the Landlord/Agent Agreement (a consent record
   against a PUBLISHED version) -> create listing (DRAFT) -> upload the required document (landlords: proof of
   ownership; agents: authority to let) -> submit -> admin approves or rejects with a reason.
@@ -43,10 +45,12 @@
   can be answered once. An approved application is not a reservation.
 
 ## Not yet built (partner side)
+
 Team management and staff permissions, rental and settlement records (settlements are disabled until
 approved), email/in-app replies to enquiries, malware scanning of uploads, image galleries for listings.
 
 ## Database check constraints (add as a second migration)
+
 Prisma cannot express these, so create an empty migration (`prisma migrate dev --create-only --name ledger_checks`),
 paste this SQL into it, then run `prisma migrate dev`:
 
@@ -56,6 +60,7 @@ ALTER TABLE "Contribution" ADD CONSTRAINT contribution_amount_positive CHECK ("a
 ```
 
 ## Phase 5 additions (administration)
+
 - Permissions: `users:view` (support and admin), `users:manage` (admin), `complaints:manage` (support and admin),
   `compliance:manage` (admin: data protection requests), `ledger:view_any` (admin), `audit:view`.
   The admin layout shows only the links a person may use and returns 404 to anyone with none.
@@ -69,6 +74,7 @@ ALTER TABLE "Contribution" ADD CONSTRAINT contribution_amount_positive CHECK ("a
 - All overview figures come from `getPlatformStats()`, i.e. live queries.
 
 ## Not yet built (administration)
+
 Maker-checker approval for sensitive manual operations (role grants to ADMIN are the first candidate),
 settlement/refund/dispute handling (disabled features), partner agreement expiry tracking, document and consent
 management screens (Phase 6), charts, CSV export, audit-log access logging for reads of personal data.

@@ -24,8 +24,20 @@ export const PERMISSIONS = [
 export type Permission = (typeof PERMISSIONS)[number];
 
 const MATRIX: Record<Role, readonly Permission[]> = {
-  TENANT: ["property:browse", "property:favourite", "property:enquire", "application:submit", "savings:manage_own"],
-  BUYER: ["property:browse", "property:favourite", "property:enquire", "application:submit", "savings:manage_own"],
+  TENANT: [
+    "property:browse",
+    "property:favourite",
+    "property:enquire",
+    "application:submit",
+    "savings:manage_own",
+  ],
+  BUYER: [
+    "property:browse",
+    "property:favourite",
+    "property:enquire",
+    "application:submit",
+    "savings:manage_own",
+  ],
   LANDLORD: ["property:browse", "property:create", "listing:manage_own"],
   AGENT: ["property:browse", "property:create", "listing:manage_own"],
   SUPPORT: ["property:browse", "savings:view_any", "audit:view", "users:view", "complaints:manage"],

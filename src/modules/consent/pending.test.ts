@@ -11,7 +11,9 @@ describe("pendingConsents", () => {
     expect(pendingConsents(latest, new Set(["t2", "p1"]))).toEqual([]);
   });
   it("asks again when a newer version is published", () => {
-    expect(pendingConsents(latest, new Set(["t1", "p1"])).map((x) => [x.kind, x.version])).toEqual([["TERMS", 2]]);
+    expect(pendingConsents(latest, new Set(["t1", "p1"])).map((x) => [x.kind, x.version])).toEqual([
+      ["TERMS", 2],
+    ]);
   });
   it("asks for everything for a person with no records", () => {
     expect(pendingConsents(latest, new Set())).toHaveLength(2);

@@ -15,7 +15,9 @@ export function ComplaintForm() {
     <form action={action} className="space-y-3" noValidate>
       <Field label="Subject" name="subject" required errors={fe.subject} />
       <div className="space-y-1.5">
-        <label htmlFor="complaint-message" className="text-sm font-medium">What happened?</label>
+        <label htmlFor="complaint-message" className="text-sm font-medium">
+          What happened?
+        </label>
         <textarea id="complaint-message" name="message" rows={4} required className={area} />
         {fe.message?.[0] ? <p className="text-sm text-red-600">{fe.message[0]}</p> : null}
       </div>
@@ -40,14 +42,22 @@ export function DataRequestForm() {
   return (
     <form action={action} className="space-y-3" noValidate>
       <div className="space-y-1.5">
-        <label htmlFor="dr-type" className="text-sm font-medium">Request type</label>
+        <label htmlFor="dr-type" className="text-sm font-medium">
+          Request type
+        </label>
         <select id="dr-type" name="type" className={area}>
-          {TYPES.map(([v, l]) => (<option key={v} value={v}>{l}</option>))}
+          {TYPES.map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
         </select>
         {fe.type?.[0] ? <p className="text-sm text-red-600">{fe.type[0]}</p> : null}
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="dr-details" className="text-sm font-medium">Details</label>
+        <label htmlFor="dr-details" className="text-sm font-medium">
+          Details
+        </label>
         <textarea id="dr-details" name="details" rows={3} required className={area} />
         {fe.details?.[0] ? <p className="text-sm text-red-600">{fe.details[0]}</p> : null}
       </div>

@@ -4,13 +4,17 @@ import { REQUIRED_CONSENTS, pendingConsents, type PublishedVersion } from "./pen
 
 export async function getPendingConsents(userId: string) {
   const versions = await db.legalDocumentVersion.findMany({
-    where: { status: "PUBLISHED", document: { slug: { in: REQUIRED_CONSENTS.map((r) => r.slug) } } },
+    where: {
+      status: "PUBLISHED",
+      document: { slug: { in: REQUIRED_CONSENTS.map((r) => r.slug) } },
+    },
     orderBy: { version: "desc" },
     include: { document: { select: { slug: true, title: true } } },
   });
   const latest = new Map<string, PublishedVersion>();
   for (const v of versions) {
-    if (!latest.has(v.document.slug)) latest.set(v.document.slug, { id: v.id, version: v.version, title: v.document.title });
+    if (!latest.has(v.document.slug))
+      latest.set(v.document.slug, { id: v.id, version: v.version, title: v.document.title });
   }
   if (latest.size === 0) return [];
   const accepted = await db.consentRecord.findMany({

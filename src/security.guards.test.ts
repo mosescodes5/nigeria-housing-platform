@@ -20,7 +20,9 @@ const PUBLIC_ACTIONS = new Set(["registerAction", "loginAction"]);
 const GUARD = /require(User|UserWithPermission)\(|getCurrentUser\(/;
 
 describe("server actions are guarded", () => {
-  const actionFiles = files.filter((f) => /\.tsx?$/.test(f) && read(f).trimStart().startsWith('"use server"'));
+  const actionFiles = files.filter(
+    (f) => /\.tsx?$/.test(f) && read(f).trimStart().startsWith('"use server"'),
+  );
 
   it("finds the action files", () => {
     expect(actionFiles.length).toBeGreaterThanOrEqual(10);
@@ -28,12 +30,17 @@ describe("server actions are guarded", () => {
 
   for (const file of actionFiles) {
     it(`${path.relative(SRC, file)}: every exported action authenticates`, () => {
-      const chunks = read(file).split(/\nexport (?=async function)/).slice(1);
+      const chunks = read(file)
+        .split(/\nexport (?=async function)/)
+        .slice(1);
       expect(chunks.length).toBeGreaterThan(0);
       for (const chunk of chunks) {
         const name = chunk.match(/^async function (\w+)/)![1]!;
         const ok = GUARD.test(chunk) || PUBLIC_ACTIONS.has(name);
-        expect(ok, `${name} must call requireUser, requireUserWithPermission or getCurrentUser`).toBe(true);
+        expect(
+          ok,
+          `${name} must call requireUser, requireUserWithPermission or getCurrentUser`,
+        ).toBe(true);
       }
     });
   }
