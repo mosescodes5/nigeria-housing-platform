@@ -22,4 +22,18 @@ export const LEGAL_DOCUMENTS: { slug: string; title: string }[] = [
   { slug: "acceptable-use-policy", title: "Acceptable Use Policy" },
   { slug: "website-disclaimer", title: "Website Disclaimer" },
   { slug: "intellectual-property-policy", title: "Intellectual Property Policy" },
+  { slug: "marketing-consent-notice", title: "Marketing Communications Notice" },
+];
+
+/** Internal documents are never public. Tracked here so the admin checklist shows what is missing. */
+export const INTERNAL_DOCUMENTS: { slug: string; title: string }[] = [
+  { slug: "employee-confidentiality-agreement", title: "Employee Confidentiality Agreement" },
+  { slug: "staff-data-protection-policy", title: "Staff Data Protection Policy" },
+  { slug: "information-security-policy", title: "Information Security Policy" },
+  { slug: "data-retention-policy", title: "Data Retention Policy" },
+  { slug: "data-breach-response-policy", title: "Data Breach Response Policy" },
+  { slug: "vendor-agreement-template", title: "Vendor Agreements" },
+  { slug: "data-processing-agreement-template", title: "Data Processing Agreements" },
+  { slug: "fraud-prevention-policy", title: "Fraud Prevention Policy" },
+  { slug: "access-control-policy", title: "Access Control Policy" },
 ];

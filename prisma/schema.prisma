@@ -320,6 +320,15 @@ model LegalDocumentVersion {
   contentMd     String
   effectiveDate DateTime?
   approvedById  String?
+  // Maker-checker: the last person to edit the text (author) can never be the one who records approval.
+  authorId      String?
+  submittedAt   DateTime?
+  // Counsel's identity and reference are recorded; approval without them is refused.
+  reviewerName  String?
+  reviewReference String?
+  approvedAt    DateTime?
+  changeSummary String?
+  archivedAt    DateTime?
   publishedAt   DateTime?
   createdAt     DateTime       @default(now())
 

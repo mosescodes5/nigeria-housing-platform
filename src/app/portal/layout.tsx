@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { enforceConsent } from "@/modules/consent/service";
 import { requireUserWithPermission } from "@/modules/identity/guards";
 
 const LINKS = [
@@ -9,7 +10,8 @@ const LINKS = [
 ];
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  await requireUserWithPermission("listing:manage_own");
+  const user = await requireUserWithPermission("listing:manage_own");
+  await enforceConsent(user.id);
   return (
     <div className="mx-auto max-w-5xl px-6 pt-8">
       <nav aria-label="Portal" className="flex flex-wrap gap-2 border-b border-line pb-4 text-sm font-medium">

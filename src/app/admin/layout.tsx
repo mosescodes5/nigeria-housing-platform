@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { enforceConsent } from "@/modules/consent/service";
 import { requireUser } from "@/modules/identity/guards";
 import { hasPermission, type Permission } from "@/modules/identity/rbac";
 
@@ -10,11 +11,14 @@ const LINKS: [string, string, Permission][] = [
   ["/admin/businesses", "Businesses", "business:review"],
   ["/admin/finance", "Finance", "ledger:view_any"],
   ["/admin/compliance", "Compliance", "complaints:manage"],
+  ["/admin/legal", "Legal", "legal:manage"],
+  ["/admin/retention", "Data inventory", "compliance:manage"],
   ["/admin/audit", "Audit log", "audit:view"],
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  await enforceConsent(user.id);
   const visible = LINKS.filter(([, , p]) => hasPermission(user.role, p));
   if (visible.length === 0) notFound(); // staff areas are not advertised to anyone else
   return (

@@ -66,6 +66,9 @@ export default async function CompliancePage() {
                 </div>
                 <p className="text-xs text-muted">{r.user.fullName} ({r.user.email}) · received {formatDate(r.createdAt)}</p>
                 <p className="text-muted">{r.details}</p>
+                {r.type === "ACCESS" || r.type === "PORTABILITY" ? (
+                  <a className="inline-block text-emerald underline-offset-4 hover:underline" href={`/api/admin/data-export/${r.userId}`}>Download this person&apos;s data export (recorded in the audit log)</a>
+                ) : null}
                 {r.responseNote ? <p>Response: {r.responseNote}</p> : null}
                 {open(r.status) ? (
                   <DecisionForm

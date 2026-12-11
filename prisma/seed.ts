@@ -54,7 +54,19 @@ async function seedDemoAccounts() {
 
   const tenant = await make("tenant@example.test", "Demo Tenant", "TENANT");
   const landlord = await make("landlord@example.test", "Demo Landlord", "LANDLORD");
-  await make("admin@example.test", "Demo Administrator", "ADMIN");
+  const admin = await make("admin@example.test", "Demo Administrator", "ADMIN");
+  // A second administrator exists so the legal approval workflow (author and approver must differ) can be tried.
+  const admin2 = await make("admin2@example.test", "Second Demo Administrator", "ADMIN");
+
+  // Demo accounts start with current consents so they are not sent to the re-consent page.
+  for (const user of [tenant, landlord, admin, admin2]) {
+    for (const [slug, kind] of [["terms-and-conditions", "TERMS"], ["privacy-policy", "PRIVACY_NOTICE"]] as const) {
+      const v = await db.legalDocumentVersion.findFirst({ where: { status: "PUBLISHED", document: { slug } }, orderBy: { version: "desc" } });
+      if (v && !(await db.consentRecord.findFirst({ where: { userId: user.id, kind, versionId: v.id } }))) {
+        await db.consentRecord.create({ data: { userId: user.id, versionId: v.id, kind } });
+      }
+    }
+  }
 
   await db.businessProfile.upsert({
     where: { userId: landlord.id },
@@ -82,7 +94,8 @@ async function seedDemoAccounts() {
   console.log("\nDemo logins (local/test only, password for all: " + DEMO_PASSWORD + "):");
   console.log("  tenant@example.test    customer dashboard and savings");
   console.log("  landlord@example.test  partner portal (business already verified)");
-  console.log("  admin@example.test     administration and moderation\n");
+  console.log("  admin@example.test     administration and moderation");
+  console.log("  admin2@example.test    second administrator (approves what the first one drafts)\n");
 }
 
 async function seedDemo() {
@@ -130,6 +143,7 @@ async function seedDemo() {
     ["rent-savings-agreement", "Rent Savings Agreement"],
     ["landlord-agreement", "Landlord Agreement"],
     ["agent-agreement", "Agent Agreement"],
+    ["marketing-consent-notice", "Marketing Communications Notice"],
   ] as const;
   for (const [slug, title] of docs) {
     const doc = await db.legalDocument.upsert({ where: { slug }, update: {}, create: { slug, title } });

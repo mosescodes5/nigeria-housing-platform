@@ -6,6 +6,7 @@ import { ActivateGoalForm, CancelGoalForm, SandboxDepositForm } from "@/componen
 import { ProgressBar } from "@/components/site/ProgressBar";
 import { db } from "@/lib/db";
 import { formatDate, formatNairaShort } from "@/lib/format";
+import { enforceConsent } from "@/modules/consent/service";
 import { requireUserWithPermission } from "@/modules/identity/guards";
 import { isSandboxEnabled } from "@/modules/payments/service";
 import { sandboxConfirmAction } from "@/modules/savings/actions";
@@ -19,6 +20,7 @@ const card = "rounded-card border border-line bg-card p-6 shadow-soft";
 export default async function GoalPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUserWithPermission("savings:manage_own");
+  await enforceConsent(user.id);
   // Ownership is part of the query: another customer's goal simply does not exist for this user.
   const goal = await db.savingsGoal.findFirst({
     where: { id, userId: user.id },

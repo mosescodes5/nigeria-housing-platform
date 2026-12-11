@@ -49,6 +49,14 @@ describe("rbac", () => {
     }
   });
 
+  it("limits legal document work to administrators", () => {
+    expect(hasPermission("ADMIN", "legal:manage")).toBe(true);
+    for (const role of ["TENANT", "BUYER", "LANDLORD", "AGENT", "SUPPORT"] as const) {
+      expect(hasPermission(role, "legal:manage")).toBe(false);
+      expect(hasPermission(role, "legal:publish")).toBe(false);
+    }
+  });
+
   it("requirePermission throws when forbidden", () => {
     expect(() => requirePermission("AGENT", "users:manage")).toThrow(/Forbidden/);
   });

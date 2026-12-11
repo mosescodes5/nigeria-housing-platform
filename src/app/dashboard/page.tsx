@@ -4,6 +4,7 @@ import { ProgressBar } from "@/components/site/ProgressBar";
 import { db } from "@/lib/db";
 import { formatDate, formatNairaShort } from "@/lib/format";
 import { logoutAction } from "@/modules/identity/actions";
+import { enforceConsent } from "@/modules/consent/service";
 import { requireUser } from "@/modules/identity/guards";
 import { hasPermission } from "@/modules/identity/rbac";
 import { getConfirmedBalanceKobo } from "@/modules/payments/service";
@@ -16,6 +17,7 @@ const card = "rounded-card border border-line bg-card p-6 shadow-soft";
 
 export default async function DashboardPage() {
   const user = await requireUser();
+  await enforceConsent(user.id);
   const customer = hasPermission(user.role, "savings:manage_own");
 
   return (
@@ -28,6 +30,7 @@ export default async function DashboardPage() {
         <div className="flex gap-3">
           <Link href="/properties" className="rounded-control border border-line bg-card px-4 py-2 text-sm font-medium shadow-soft transition hover:border-navy">Explore properties</Link>
           <Link href="/dashboard/support" className="rounded-control border border-line bg-card px-4 py-2 text-sm font-medium shadow-soft transition hover:border-navy">Support &amp; privacy</Link>
+          <Link href="/dashboard/consent" className="rounded-control border border-line bg-card px-4 py-2 text-sm font-medium shadow-soft transition hover:border-navy">Agreements</Link>
           <form action={logoutAction}>
             <button className="rounded-control border border-line bg-card px-4 py-2 text-sm font-medium shadow-soft transition hover:border-navy">Sign out</button>
           </form>
